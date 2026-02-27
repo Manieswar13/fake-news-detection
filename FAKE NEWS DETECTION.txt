@@ -1,0 +1,177 @@
+DATASET:
+
+text,label
+Government passes new environmental protection bill,real
+Scientists discover promising Alzheimer treatment,real
+Local school wins national robotics competition,real
+New public transport policy reduces city traffic,real
+Economic growth rises by 3 percent this quarter,real
+Health ministry launches vaccination campaign,real
+University develops affordable water purification system,real
+New renewable energy project approved by parliament,real
+Study shows benefits of daily exercise,real
+Mayor announces housing development plan,real
+NASA successfully launches climate satellite,real
+Researchers publish climate change findings,real
+Court rules in favor of consumer protection law,real
+Farmers adopt sustainable agriculture techniques,real
+Medical team performs groundbreaking surgery,real
+New digital privacy regulations implemented,real
+City opens new community health center,real
+International summit discusses global security,real
+Scientists identify new marine species,real
+Education reform bill debated in parliament,real
+Tech company releases updated security patch,real
+New infrastructure project boosts employment,real
+Government increases funding for research,real
+Study links healthy diet to longer life,real
+Central bank adjusts interest rates,real
+Wildlife conservation program shows success,real
+Hospital reports decline in infection rates,real
+City council approves clean energy initiative,real
+Public library expands digital services,real
+New public safety measures introduced,real
+National park reports increase in tourism,real
+Scientists develop eco-friendly packaging,real
+Authorities issue weather advisory warning,real
+Medical researchers test new vaccine,real
+Local business expands workforce,real
+Police department implements new safety protocol,real
+Court sentences official for corruption,real
+University launches scholarship program,real
+Government announces tax reforms,real
+Scientists conduct space exploration experiment,real
+New trade agreement signed between nations,real
+Public transport fares reduced,real
+Community volunteers clean local beach,real
+New health awareness campaign launched,real
+Energy prices stabilize after reforms,real
+Education ministry revises curriculum standards,real
+Researchers study air pollution effects,real
+Healthcare access improves in rural areas,real
+Scientists publish peer reviewed research,real
+City introduces waste recycling system,real
+Aliens secretly control world governments,fake
+Miracle cure for cancer hidden by doctors,fake
+Celebrity cloned in underground lab,fake
+Secret society plans world domination,fake
+Drinking bleach cures all diseases,fake
+Government installs mind control chips,fake
+Time traveler warns of zombie invasion,fake
+Scientists confirm earth is flat,fake
+Magic pill guarantees immortality,fake
+Vampires discovered living in caves,fake
+Secret portal found in desert,fake
+Politician revealed as alien reptile,fake
+Ancient prophecy predicts robot takeover,fake
+Eating chocolate grows new organs,fake
+Hidden city discovered inside volcano,fake
+Invisible technology controls weather,fake
+Cure for aging suppressed by elites,fake
+Moon landing filmed in secret studio,fake
+Teleportation device tested in basement,fake
+Secret experiment turns humans invisible,fake
+Chemtrails control human thoughts,fake
+Dinosaurs alive on remote island,fake
+Scientists hide proof of ghosts,fake
+Alien spaceship lands in small town,fake
+Magic water reverses aging,fake
+Secret vaccine causes superpowers,fake
+Underground city built by robots,fake
+Atlantis found under Antarctica,fake
+Government bans sunlight exposure,fake
+Mind reading machine sold online,fake
+Humans can breathe underwater soon,fake
+Dragons spotted flying over mountains,fake
+Secret code predicts apocalypse,fake
+Ghost army seen marching at night,fake
+Portal to parallel universe opens,fake
+Scientists create talking animals,fake
+Invisible cloak now available,fake
+Alien message decoded by teenager,fake
+Immortality serum discovered secretly,fake
+Flying cars powered by magic crystals,fake
+Secret base found on Mars,fake
+Time machine built by student,fake
+Robots replace entire government,fake
+Magic vaccine alters DNA permanently,fake
+Secret lab grows human wings,fake
+Ancient aliens built modern cities,fake
+Zombie virus spreading globally,fake
+Scientists confirm humans can teleport,fake
+Mind control towers activated worldwide,fake
+Secret formula guarantees eternal youth,fake
+
+CODE:
+
+import streamlit as st
+import pandas as pd
+import nltk
+import string
+
+from nltk.corpus import stopwords
+from nltk.stem import WordNetLemmatizer
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+
+# Download NLTK resources
+nltk.download('punkt')
+nltk.download('stopwords')
+nltk.download('wordnet')
+
+# ----------------------
+# Load Dataset
+# ----------------------
+data = pd.read_csv("news.csv")
+
+# ----------------------
+# Preprocessing
+# ----------------------
+stop_words = set(stopwords.words("english"))
+lemmatizer = WordNetLemmatizer()
+
+def preprocess(text):
+    text = text.lower()
+    tokens = nltk.word_tokenize(text)
+    tokens = [word for word in tokens if word.isalpha()]
+    tokens = [word for word in tokens if word not in stop_words]
+    tokens = [lemmatizer.lemmatize(word) for word in tokens]
+    return " ".join(tokens)
+
+data["clean_text"] = data["text"].apply(preprocess)
+
+# ----------------------
+# TF-IDF + Logistic Regression
+# ----------------------
+vectorizer = TfidfVectorizer()
+X = vectorizer.fit_transform(data["clean_text"])
+y = data["label"]
+
+model = LogisticRegression()
+model.fit(X, y)
+
+# ----------------------
+# Streamlit UI
+# ----------------------
+st.title("📰 Fake News Detection App")
+
+st.write("Detect whether a news article is REAL or FAKE using NLP.")
+
+user_input = st.text_area("Enter News Text:")
+
+if st.button("Predict"):
+    cleaned = preprocess(user_input)
+    vectorized = vectorizer.transform([cleaned])
+    prediction = model.predict(vectorized)[0]
+    probability = model.predict_proba(vectorized).max()
+
+    st.subheader("Prediction:")
+    st.success(prediction.upper())
+    st.write("Confidence:", round(probability * 100, 2), "%")
+
+REQUIREMENT:
+
+streamlit
+pandas
+scikit-learn
+nltk
