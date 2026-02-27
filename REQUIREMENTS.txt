@@ -1,0 +1,6 @@
+REQUIREMENTS:
+
+streamlit
+pandas
+scikit-learn
+nltk
